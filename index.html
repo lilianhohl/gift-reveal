@@ -25,17 +25,10 @@
       font-family: Arial, Helvetica, sans-serif;
     }
 
-    .card {
-      width: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
-    }
-
-    /* The picture includes the artwork, placeholder, eye, and button design. */
     #password-screen {
       position: fixed;
       inset: 0;
-      background: url("entry-screen.png") center / 100% 100% no-repeat;
+      background: #102a55 url("1a253ab02104c.png") center / 100% 100% no-repeat;
     }
 
     #password-form {
@@ -43,17 +36,16 @@
       inset: 0;
     }
 
-    /* Transparent real input placed over the pictured password field. */
+    /* Positioned over the password field in the background image */
     #password {
       position: absolute;
       left: 40%;
       top: 55%;
-      width: 19.5%;
+      width: 19%;
       height: 7.5%;
       min-height: 0;
-      padding: 0 4px;
+      padding: 0 5px;
       border: 0;
-      border-radius: 0;
       outline: none;
       background: transparent;
       color: #172c50;
@@ -61,18 +53,12 @@
       font-size: clamp(12px, 1.6vw, 17px);
     }
 
-    /* The picture already contains “Enter Password.” */
     #password::placeholder {
       color: transparent;
     }
 
-    #password:focus {
-      outline: 2px solid rgba(58, 114, 190, 0.55);
-      border-radius: 5px;
-    }
-
-    /* Clickable area over the eye in the picture. */
-    .eye-toggle {
+    /* Clickable area over the eye icon */
+    #toggle-password {
       position: absolute;
       left: 59.5%;
       top: 55%;
@@ -85,20 +71,8 @@
       cursor: pointer;
     }
 
-    /* Shows a slash over the pictured eye when the password is visible. */
-    .eye-toggle.is-visible::after {
-      content: "";
-      position: absolute;
-      top: 49%;
-      left: 20%;
-      width: 60%;
-      height: 2px;
-      background: #7183ac;
-      transform: rotate(-35deg);
-    }
-
-    /* Clickable area over “Unlock My Gift” in the picture. */
-    .unlock-button {
+    /* Clickable area over the pictured unlock button */
+    #unlock-button {
       position: absolute;
       left: 36.5%;
       top: 65.5%;
@@ -112,12 +86,6 @@
       cursor: pointer;
     }
 
-    .eye-toggle:focus-visible,
-    .unlock-button:focus-visible {
-      outline: 3px solid #ffd36a;
-      outline-offset: 2px;
-    }
-
     #error {
       position: absolute;
       top: 75%;
@@ -126,23 +94,84 @@
       color: #fff;
       text-align: center;
       font-size: 14px;
-      text-shadow: 0 1px 3px #102a55;
+      text-shadow: 0 1px 4px #102a55;
+    }
+
+    /* Visible fallback if the background image can't be found */
+    #password-screen.image-missing {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #315da0, #102a55 70%);
+    }
+
+    .fallback-card {
+      display: none;
+      width: min(100%, 420px);
+      padding: 36px 28px;
+      text-align: center;
+      color: #172c50;
+      background: #f5f8ff;
+      border: 3px solid #e3b44e;
+      border-radius: 22px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .image-missing .fallback-card {
+      display: block;
+    }
+
+    .image-missing #password {
+      position: static;
+      width: 100%;
+      height: 48px;
+      margin: 18px 0 12px;
+      padding: 0 14px;
+      background: #fff;
+      border: 1px solid #bdc8dc;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    .image-missing #password::placeholder {
+      color: #777;
+    }
+
+    .image-missing #toggle-password {
+      display: none;
+    }
+
+    .image-missing #unlock-button {
+      position: static;
+      width: 100%;
+      height: 48px;
+      color: #fff;
+      background: #2458a3;
+      border-radius: 24px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .image-missing #error {
+      position: static;
+      margin-top: 12px;
+      color: #b00020;
+      text-shadow: none;
     }
 
     #gift {
       display: none;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: #000;
     }
 
     #gift img {
       display: block;
       width: 100%;
-      height: 100vh;
-      height: 100dvh;
+      height: 100%;
       object-fit: contain;
-    }
-
-    body.revealed {
-      background: #000;
     }
 
     body.revealed #password-screen {
@@ -151,20 +180,23 @@
 
     body.revealed #gift {
       display: block;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
     }
   </style>
 </head>
 
 <body>
-  <main class="card">
+  <main>
     <section id="password-screen" aria-label="Unlock your gift">
       <form id="password-form">
+        <div class="fallback-card">
+          <h1>🎁 The Secret Is Almost Out!</h1>
+          <p>Enter the secret password to unlock your gift.</p>
+        </div>
+
         <input
           id="password"
           type="password"
+          placeholder="Enter Password"
           aria-label="Enter password"
           autocomplete="off"
           required
@@ -172,18 +204,14 @@
 
         <button
           id="toggle-password"
-          class="eye-toggle"
           type="button"
           aria-label="Show password"
           title="Show password"
         ></button>
 
-        <button
-          class="unlock-button"
-          type="submit"
-          aria-label="Unlock My Gift"
-          title="Unlock My Gift"
-        ></button>
+        <button id="unlock-button" type="submit" aria-label="Unlock My Gift">
+          <span class="fallback-button-text"></span>
+        </button>
 
         <p id="error" role="alert" aria-live="polite"></p>
       </form>
@@ -195,25 +223,33 @@
   </main>
 
   <script>
-    // Change this value to change the password.
+    // Change this to set your password.
     const SECRET_PASSWORD = "1234";
 
+    const screen = document.getElementById("password-screen");
     const form = document.getElementById("password-form");
     const passwordInput = document.getElementById("password");
+    const toggleButton = document.getElementById("toggle-password");
     const errorMessage = document.getElementById("error");
-    const togglePassword = document.getElementById("toggle-password");
 
-    togglePassword.addEventListener("click", function () {
-      const showingPassword = passwordInput.type === "password";
+    // Show a usable fallback screen if the background filename/path is wrong.
+    const backgroundTest = new Image();
+    backgroundTest.onload = function () {
+      screen.classList.remove("image-missing");
+    };
+    backgroundTest.onerror = function () {
+      screen.classList.add("image-missing");
+    };
+    backgroundTest.src = "1a253ab02104c.png";
 
-      passwordInput.type = showingPassword ? "text" : "password";
-      togglePassword.classList.toggle("is-visible", showingPassword);
-      togglePassword.setAttribute(
+    toggleButton.addEventListener("click", function () {
+      const showPassword = passwordInput.type === "password";
+      passwordInput.type = showPassword ? "text" : "password";
+      toggleButton.setAttribute(
         "aria-label",
-        showingPassword ? "Hide password" : "Show password"
+        showPassword ? "Hide password" : "Show password"
       );
-      togglePassword.title = showingPassword ? "Hide password" : "Show password";
-      passwordInput.focus();
+      toggleButton.title = showPassword ? "Hide password" : "Show password";
     });
 
     form.addEventListener("submit", function (event) {
